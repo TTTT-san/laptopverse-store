@@ -33,3 +33,6 @@ build/
 .vscode/
 /orientProject/
 .gemini/
+tasks/
+.idea/
+*.log

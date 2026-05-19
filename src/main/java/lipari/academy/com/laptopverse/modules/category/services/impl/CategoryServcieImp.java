@@ -38,6 +38,15 @@ public class CategoryServcieImp implements CategoryService {
 
             category.setParent(parent);
         }
+        //Generazione Slug
+        String slug = category.getName().toLowerCase()
+                .replaceAll("[^a-z0-9 ]", "")
+                .replaceAll(" ", "-");
+        int count = 1;
+        while (categoryRepository.existsBySlug(slug)) {
+            slug = slug + "-" + count++;
+        }
+        category.setSlug(slug);
 
         Category savedCategory = categoryRepository.save(category);
 
@@ -56,7 +65,7 @@ public class CategoryServcieImp implements CategoryService {
     public CategoryDTO findBySlug(String slug) {
         return categoryRepository.findBySlug(slug)
                 .map(categoryMapper::toDTO)
-                .orElseThrow(() ->new ResourceNotFoundException("Categor not found with id " + slug));
+                .orElseThrow(() -> new ResourceNotFoundException("Categor not found with id " + slug));
 
     }
 

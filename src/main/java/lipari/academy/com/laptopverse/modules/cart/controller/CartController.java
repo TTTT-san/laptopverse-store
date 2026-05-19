@@ -24,6 +24,7 @@ import java.util.UUID;
 public class CartController {
 
     private final CartService cartService;
+
     /*
         Recupero Carrello con JWT o Guest Header
      */
@@ -37,7 +38,7 @@ public class CartController {
         } else if (guestCartId != null) {
             data = cartService.getByCardIdGuest(guestCartId);
         } else {
-            throw new BadRequestException("Login required or provide X-Guest-Card-Id Header");
+            throw new BadRequestException("Login required or provide X-Guest-Cart-Id Header");
         }
 
         return ResponseEntity.ok(ApiResponse.success(data, "Cart found"));
@@ -49,7 +50,7 @@ public class CartController {
     @GetMapping("/guest")
     public ResponseEntity<ApiResponse<CartResponseDTO>> createCartGuest() {
         CartResponseDTO data = cartService.createGuestCart();
-        return ResponseEntity.ok(ApiResponse.success(data, "Cart Guest create"));
+        return ResponseEntity.ok(ApiResponse.success(data, "Cart Guest created"));
     }
 
     /*
@@ -63,6 +64,21 @@ public class CartController {
         CartResponseDTO data = currentUser != null ?
                 cartService.addToCart(currentUser.getId(), addToCartRequest) :
                 cartService.addToCartGuest(guestCartId, addToCartRequest);
+
+        return new ResponseEntity<>(ApiResponse.success(data, "Product added to cart "), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/items/{itemId}")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<ApiResponse<CartResponseDTO>> updatetemCart(@AuthenticationPrincipal User currentUser,
+                                                                      @PathVariable UUID itemId,
+                                                                      @RequestBody AddToCartRequest addToCartRequest,
+                                                                      @RequestHeader(value = "X-Guest-Cart-Id", required = false) UUID guestCartId
+    ) {
+        AddToCartRequest updateItem = new AddToCartRequest(itemId, addToCartRequest.quantity());
+        CartResponseDTO data = currentUser != null ?
+                cartService.addToCart(currentUser.getId(), updateItem) :
+                cartService.addToCartGuest(guestCartId, updateItem);
 
         return new ResponseEntity<>(ApiResponse.success(data, "Product added to cart "), HttpStatus.CREATED);
     }

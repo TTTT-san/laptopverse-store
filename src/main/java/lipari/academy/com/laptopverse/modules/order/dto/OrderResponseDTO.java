@@ -17,5 +17,6 @@ public class OrderResponseDTO {
     private String shippingAddress;
     private List<OrderItemDTO> items;
     private LocalDateTime createdAt;
+    private String userEmail;
 
 }

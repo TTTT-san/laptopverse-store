@@ -15,6 +15,7 @@ public interface OrderMapper {
     @Mapping(target = "productId", source = "product.id")
     OrderItemDTO toItemDTO(OrderItem orderItem);
 
+    @Mapping(target = "userEmail", source = "user.email")
     OrderResponseDTO toOrderDTO(Order order);
 
     List<OrderResponseDTO> toOrderDTOList(List<Order> orders);

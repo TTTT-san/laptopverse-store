@@ -40,7 +40,8 @@ public class User implements UserDetails {
     private String email;
 
     @Column(nullable = false)
-    private boolean isEnabled;
+    @Builder.Default
+    private Boolean isEnabled = true;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

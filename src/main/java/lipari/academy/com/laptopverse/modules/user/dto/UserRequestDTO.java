@@ -23,6 +23,8 @@ public record UserRequestDTO(
         @Email(message = "Per favore, inserisci un indirizzo email valido.")
         String email,
 
+        Boolean isEnabled,
+
         UserRole role
 ) {
 }

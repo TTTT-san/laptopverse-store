@@ -1,12 +1,9 @@
 package lipari.academy.com.laptopverse.modules.user.services;
 
-
-import lipari.academy.com.laptopverse.modules.user.dto.LoginRequest;
-import lipari.academy.com.laptopverse.modules.user.dto.LoginResponse;
-import lipari.academy.com.laptopverse.modules.user.dto.UserRequestDTO;
-import lipari.academy.com.laptopverse.modules.user.dto.UserResponseDTO;
+import lipari.academy.com.laptopverse.modules.user.dto.*;
 import lipari.academy.com.laptopverse.modules.user.model.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,9 +17,9 @@ public interface UserService {
 
     List<UserResponseDTO> getAllUser();
 
-
     void softDeleteById(UUID id);
 
-    UserResponseDTO updateUserById(UUID userId, lipari.academy.com.laptopverse.modules.user.dto.UserUpdateDTO userUpdateDTO);
+    UserResponseDTO updateUserById(UUID userId, UserUpdateDTO dto);
 
+    UserResponseDTO findById(UUID userId);
 }

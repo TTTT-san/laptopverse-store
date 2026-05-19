@@ -15,6 +15,7 @@ import lipari.academy.com.laptopverse.config.JwtProperties;
 import lipari.academy.com.laptopverse.modules.auth.dto.LogoutResponse;
 import lipari.academy.com.laptopverse.modules.auth.model.JwtTokenPair;
 import lipari.academy.com.laptopverse.modules.user.dto.*;
+import lipari.academy.com.laptopverse.modules.user.mapper.UserMapper;
 import lipari.academy.com.laptopverse.modules.user.model.User;
 import lipari.academy.com.laptopverse.modules.user.services.AuthService;
 import lipari.academy.com.laptopverse.modules.user.services.UserService;
@@ -35,7 +36,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Tag(name = "Authentication")
 public class UserController {
-
+    private final UserMapper userMapper;
     private final UserService userService;
     private final AuthService authService;
     private final CookieUtil cookieUtil;
@@ -109,10 +110,17 @@ public class UserController {
         return ResponseEntity.ok(new LogoutResponse("Logout successful."));
     }
 
-    @PutMapping()
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getCurrentUser(@AuthenticationPrincipal User user) {
+        UserResponseDTO userResponseDTO = userMapper.toResponse(user);
+        return ResponseEntity.ok(ApiResponse.success(userResponseDTO, "Current user found"));
+    }
+
+    @PutMapping("/me")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> updateUser(@AuthenticationPrincipal User user,
-                                                                   @Valid @RequestBody UserUpdateDTO userUpdateDTO) {
+                                                                   @RequestBody UserUpdateDTO userUpdateDTO) {
         UserResponseDTO userResponseDTO = userService.updateUserById(user.getId(), userUpdateDTO);
         return ResponseEntity.ok(ApiResponse.success(userResponseDTO, "User updated"));
     }
@@ -138,6 +146,14 @@ public class UserController {
         UserResponseDTO userResponseDTO = userService.updateUserById(userId, userUpdateDTO);
         return ResponseEntity.ok(ApiResponse.success(userResponseDTO, "User updated"));
     }
+
+    @GetMapping("/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getById(@PathVariable UUID userId) {
+        UserResponseDTO userResponseDTO = userService.findById(userId);
+        return ResponseEntity.ok(ApiResponse.success(userResponseDTO, "User updated"));
+    }
+
 
     private static void addCookieHeader(HttpServletResponse httpServletResponse, ResponseCookie cookieAccess, ResponseCookie cookieRefresh) {
         httpServletResponse.addHeader("Set-Cookie", cookieAccess.toString());

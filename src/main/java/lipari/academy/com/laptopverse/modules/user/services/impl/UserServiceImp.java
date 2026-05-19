@@ -45,7 +45,9 @@ public class UserServiceImp implements UserService {
         User user = userMapper.toEntity(dto);
         user.setRole(finalRole);
         user.setPassword(passwordEncoder.encode(dto.password()));
-        user.setEnabled(true);
+        
+        boolean isEnabled = dto.isEnabled() != null ? dto.isEnabled() : true;
+        user.setIsEnabled(isEnabled);
 
         User saved = userRepository.save(user);
         return userMapper.toResponse(saved);
@@ -89,7 +91,7 @@ public class UserServiceImp implements UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 
-        user.setEnabled(false);
+        user.setIsEnabled(false);
         userRepository.save(user);
     }
 
@@ -108,4 +110,12 @@ public class UserServiceImp implements UserService {
         User updatedUser = userRepository.save(user);
         return userMapper.toResponse(updatedUser);
     }
+
+    @Override
+    public UserResponseDTO findById(UUID userId) {
+        return userRepository.findById(userId)
+                .map(userMapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+    }
+
 }

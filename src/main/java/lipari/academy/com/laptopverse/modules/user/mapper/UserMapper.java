@@ -12,8 +12,10 @@ public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     User toEntity(UserRequestDTO dto);
 
-    UserResponseDTO toResponse(User userEntity);
+    UserResponseDTO toResponse(User user);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntityFromDto(UserUpdateDTO dto, @MappingTarget User user);
 }

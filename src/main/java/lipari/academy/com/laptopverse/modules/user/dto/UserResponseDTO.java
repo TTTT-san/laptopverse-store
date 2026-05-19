@@ -10,6 +10,7 @@ public record UserResponseDTO(
         String firstName,
         String lastName,
         String email,
+        Boolean isEnabled,
         UserRole role
 ) {
 }

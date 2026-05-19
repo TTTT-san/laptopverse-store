@@ -16,10 +16,8 @@ public record UserUpdateDTO(
         @Email(message = "Inserire un'email valida")
         String email,
         
-        @NotNull(message = "Il ruolo è obbligatorio [ADMIN, CUSTOMER]")
         UserRole role,
         
-        @NotNull(message = "Lo stato 'abilitato' è obbligatorio [true, false]")
         Boolean isEnabled
 ) {
 }

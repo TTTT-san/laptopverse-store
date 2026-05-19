@@ -2,6 +2,7 @@ package lipari.academy.com.laptopverse.modules.product.controller;
 
 import jakarta.validation.Valid;
 import lipari.academy.com.laptopverse.common.ApiResponse;
+import lipari.academy.com.laptopverse.exception.BadRequestException;
 import lipari.academy.com.laptopverse.modules.product.dto.ProductRequestDTO;
 import lipari.academy.com.laptopverse.modules.product.dto.ProductResponseDTO;
 import lipari.academy.com.laptopverse.modules.product.service.ProductService;
@@ -47,17 +48,35 @@ public class ProductController {
     @GetMapping("/slug/{slug}")
     public ResponseEntity<ApiResponse<ProductResponseDTO>> getBySlug(@PathVariable String slug) {
         ProductResponseDTO data = productService.getProductBySlug(slug);
-        return ResponseEntity.ok(ApiResponse.success(data,"List Products Recuperated"));
+        return ResponseEntity.ok(ApiResponse.success(data,"Product Recuperated"));
     }
 
+    @GetMapping("/id/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductResponseDTO>> getById(@PathVariable UUID id) {
+        ProductResponseDTO data = productService.getProductById(id);
+        return ResponseEntity.ok(ApiResponse.success(data,"Product Recuperated"));
+    }
+
+
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<ProductResponseDTO>>> getAll(@PageableDefault(size = 10) Pageable pageable) {
+    public ResponseEntity<ApiResponse<Page<ProductResponseDTO>>> getAll(@PageableDefault(size = 20) Pageable pageable) {
         Page<ProductResponseDTO> data = productService.getActiveProducts(pageable);
         return ResponseEntity.ok(ApiResponse.success(data, "Products list"));
     }
 
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Page<ProductResponseDTO>>> getAllAdmin(@PageableDefault(size = 100) Pageable pageable) {
+        Page<ProductResponseDTO> data = productService.getAll(pageable);
+        return ResponseEntity.ok(ApiResponse.success(data, "Products list"));
+    }
+
     @GetMapping("/search")
-    public ResponseEntity<ApiResponse<Page<ProductResponseDTO>>> search(@RequestParam String keyword, Pageable pageable) {
+    public ResponseEntity<ApiResponse<Page<ProductResponseDTO>>> search(@RequestParam String keyword,@PageableDefault() Pageable pageable) {
+        if (pageable.getPageNumber() < 0 || pageable.getPageSize() <= 0) {
+            throw new BadRequestException("I parametri di paginazione non possono essere negativi");
+        }
         Page<ProductResponseDTO> data = productService.searchProducts(keyword, pageable);
         return ResponseEntity.ok(ApiResponse.success(data, "Search keyword: " + keyword));
     }

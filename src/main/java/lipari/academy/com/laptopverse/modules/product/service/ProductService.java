@@ -23,4 +23,8 @@ public interface ProductService {
     Page<ProductResponseDTO> searchProducts(String keyword, Pageable pageable);
 
     Page<ProductResponseDTO> getProductsByCategory(UUID categoryId, Pageable pageable);
+
+    ProductResponseDTO getProductById(UUID id);
+
+    Page<ProductResponseDTO> getAll(Pageable pageable);
 }

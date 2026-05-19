@@ -34,6 +34,8 @@ public class Product {
     @Column(nullable = false, unique = true)
     private String slug;
 
+    private String imageUrl;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
@@ -41,6 +43,7 @@ public class Product {
     private Integer stockQuantity;
 
     @Column(nullable = false)
+    @Builder.Default
     private Boolean isActive = true;
 
     @ManyToOne(fetch = FetchType.LAZY)

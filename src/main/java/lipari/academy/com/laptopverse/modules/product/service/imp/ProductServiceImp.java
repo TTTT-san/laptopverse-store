@@ -40,7 +40,8 @@ public class ProductServiceImp implements ProductService {
 
         Product product = productMapper.toEntity(requestDTO);
         product.setCategory(category);
-
+        product.setIsActive(requestDTO.isActive() != null ? requestDTO.isActive() : false);
+        product.setImageUrl(requestDTO.imageUrl());
         //Generazione Slug
         String slug = product.getName().toLowerCase()
                 .replaceAll("[^a-z0-9 ]", "")
@@ -77,7 +78,11 @@ public class ProductServiceImp implements ProductService {
         product.setStockQuantity(requestDTO.stockQuantity());
         product.setSpecs(requestDTO.specs());
         product.setCategory(category);
+        product.setImageUrl(requestDTO.imageUrl());
 
+        if (requestDTO.isActive() != null) {
+            product.setIsActive(requestDTO.isActive());
+        }
 
         if (!product.getName().equals(requestDTO.name())) {
             String slug = product.getName().toLowerCase()
@@ -126,6 +131,19 @@ public class ProductServiceImp implements ProductService {
     @Override
     public Page<ProductResponseDTO> getProductsByCategory(UUID categoryId, Pageable pageable) {
         return productRepository.findByCategory(categoryId, pageable)
+                .map(productMapper::toDTO);
+    }
+
+    @Override
+    public ProductResponseDTO getProductById(UUID id) {
+        return productRepository.findById(id)
+                .map(productMapper::toDTO)
+                .orElseThrow(() -> new ResourceNotFoundException("Proudct not found with id = " + id));
+    }
+
+    @Override
+    public Page<ProductResponseDTO> getAll(Pageable pageable) {
+        return productRepository.findAll(pageable)
                 .map(productMapper::toDTO);
     }
 }

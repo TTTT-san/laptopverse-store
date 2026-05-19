@@ -26,6 +26,10 @@ public record ProductRequestDTO(
         String specs,
 
         @NotNull(message = "La categoria è obbligatoria")
-        UUID categoryId
+        UUID categoryId,
+
+        Boolean isActive,
+
+        String imageUrl
 ) {
 }

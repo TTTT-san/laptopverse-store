@@ -8,10 +8,12 @@ public record ProductResponseDTO(
         String name,
         String sku,
         String slug,
+        String imageUrl,
         BigDecimal price,
         Integer stockQuantity,
         String specs,
         String categoryName,
-        UUID categoryId
+        UUID categoryId,
+        Boolean isActive
 ) {
 }
